@@ -413,7 +413,11 @@ function render(){
     const to = acc/cycleLength*100;
     return `${p.accentHex} ${from}% ${to}%`;
   }).join(', ');
-  document.getElementById('dialRing').style.background = `conic-gradient(from -90deg, ${stops})`;
+  // nota: no conic-gradient do CSS, 0deg já é "topo" (12h) e o sentido é horário —
+  // ao contrário da convenção trigonométrica usada no marcador mais abaixo, onde é
+  // preciso -90deg para apontar para cima. Usar -90deg aqui também empurraria o
+  // início do anel para as 9h, desalinhando-o do marcador (era esse o bug).
+  document.getElementById('dialRing').style.background = `conic-gradient(from 0deg, ${stops})`;
 
   document.getElementById('dayNum').innerHTML = `${day}<span>/${cycleLength}</span>`;
   document.getElementById('dialPhaseName').textContent = active.name;
@@ -431,11 +435,11 @@ function render(){
   marker.style.borderColor = active.accentHex;
 
   // fertile window halo — mesmo sistema de coordenadas do anel principal
-  // (conic-gradient "from -90deg", percentagens por limite de dia), para alinhar sempre com ele.
+  // (conic-gradient "from 0deg", percentagens por limite de dia), para alinhar sempre com ele.
   const fertileFromPct = (fertileStart-1)/cycleLength*100;
   const fertileToPct = fertileEnd/cycleLength*100;
   document.getElementById('fertileRing').style.background =
-    `conic-gradient(from -90deg, transparent 0%, transparent ${fertileFromPct}%, var(--fertile) ${fertileFromPct}%, var(--fertile) ${fertileToPct}%, transparent ${fertileToPct}%, transparent 100%)`;
+    `conic-gradient(from 0deg, transparent 0%, transparent ${fertileFromPct}%, var(--fertile) ${fertileFromPct}%, var(--fertile) ${fertileToPct}%, transparent ${fertileToPct}%, transparent 100%)`;
 
   const fertileLabel = fertileEnd>fertileStart ? `dia ${fertileStart}–${fertileEnd}` : `dia ${fertileStart}`;
   const inFertileWindow = day>=fertileStart && day<=fertileEnd;
